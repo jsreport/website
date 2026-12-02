@@ -27,14 +27,16 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendEmail = void 0;
+const util_1 = require("util");
 const mail_1 = __importDefault(require("@sendgrid/mail"));
 const logger = __importStar(require("./logger.js"));
 const sendEmail = async (Mail) => {
     mail_1.default.setApiKey(process.env.SENDGRID);
-    logger.info(`Sending email (${Mail.subject}) to ${Mail.to}`);
+    const recipients = [...new Set(Mail.to.split(','))];
+    logger.info(`Sending email (${Mail.subject}) to ${recipients.join(',')}`);
     const msg = {
         from: 'sales@jsreport.net',
-        to: Mail.to.split(','),
+        to: recipients,
         subject: Mail.subject,
         html: Mail.content
     };
@@ -43,7 +45,7 @@ const sendEmail = async (Mail) => {
         logger.info('sent succesfully');
     }
     catch (e) {
-        logger.error('Error while sending mail:', e);
+        logger.error(`Error while sending mail: ${(0, util_1.inspect)(e, { depth: null, maxArrayLength: null, maxStringLength: null })}`);
     }
 };
 exports.sendEmail = sendEmail;

@@ -124,7 +124,8 @@ export default class SubscriptionRenewal {
     await this.services.renderInvoice(sale)
     product.sales.push(sale)
 
-    const nextPayment = product.subscription.state === 'canceled' ? new Date() : product.subscription.nextPayment
+    const isReactivation = product.subscription.state === 'canceled'
+    const nextPayment = isReactivation ? new Date() : product.subscription.nextPayment
     product.subscription.plannedCancelation = null
     product.subscription.nextPayment = product.subscription.paymentCycle === 'monthly' ?
       moment(nextPayment).add(1, 'months').toDate()
@@ -135,7 +136,7 @@ export default class SubscriptionRenewal {
 
     await this.services.notifyLicensingServer(customer, product, sale)
     if (product.webhook) {
-      await this.services.notifyWebhook(customer, product, 'renewed')
+      await this.services.notifyWebhook(customer, product, isReactivation ? 'checkouted' : 'renewed')
     }
 
     await emailProcessor(this.services.sendEmail, 'recurring', customer, {
