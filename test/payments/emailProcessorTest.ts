@@ -8,7 +8,6 @@ describe('emailProcessor', () => {
   it('test', async () => {
     let emails: Email[] = []
     await emailProcessor((e) => emails.push(e), 'cancel', {
-      _id: 'a',
       email: 'a@a.com',
       uuid: 'uuid',
       products: [],

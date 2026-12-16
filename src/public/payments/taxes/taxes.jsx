@@ -9,12 +9,12 @@ function onFinalize (f) {
   finalizers.push(f)
 }
 
-async function finalize () {
+async function finalize (secret) {
   finalizers.forEach(f => f(data))
   console.log(data)
 
   try {
-    const res = await fetch('/api/payments/taxes', {
+    const res = await fetch(`/api/payments/taxes/${secret}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -31,7 +31,7 @@ async function finalize () {
   }
 }
 
-export default ({ props }) => (
+export default ({ match }) => (
   <div className='fg-gray'>
     <div className='section bg-darkCyan'>
       <div className='text-center'>
@@ -46,7 +46,7 @@ export default ({ props }) => (
         <Peru onFinalize={onFinalize} />
       </div>
       <div className='row text-center'>
-        <button onClick={() => finalize()}>Create taxes input</button>
+        <button onClick={() => finalize(match.params.secret)}>Create taxes input</button>
       </div>
     </div>
   </div>

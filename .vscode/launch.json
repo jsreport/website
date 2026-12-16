@@ -20,7 +20,7 @@
             "args": [
                 "${workspaceFolder}/test/**/*.ts",
                 "--timeout=0",
-                "-r=ts-node/register"
+                "-r=tsx/cjs"
             ],
             "request": "launch"
         }

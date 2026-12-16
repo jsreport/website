@@ -1,4 +1,4 @@
-import { Db } from 'mongodb'
+import { Db, ObjectId } from 'mongodb'
 import nanoid from 'nanoid'
 import moment from 'moment'
 
@@ -70,7 +70,7 @@ export type Product = {
 }
 
 export type Customer = {
-  _id: string
+  _id?: ObjectId
   email: string
   notificationEmail?: string
   uuid: string
@@ -87,7 +87,7 @@ export class CustomerRepository {
   }
 
   async find(customerId) {
-    const customer = await this.db.collection('customers').findOne({ uuid: customerId })
+    const customer = await this.db.collection<Customer>('customers').findOne({ uuid: customerId })
     if (!customer) {
       throw new Error('Customer not found')
     }
@@ -96,7 +96,7 @@ export class CustomerRepository {
   }
 
   async findByEmail(email: string) {
-    const customer = await this.db.collection('customers').findOne({ email })
+    const customer = await this.db.collection<Customer>('customers').findOne({ email })
     if (!customer) {
       throw new Error('Customer not found')
     }
@@ -105,25 +105,25 @@ export class CustomerRepository {
   }
 
   async findOrCreate(email) {
-    let customer = await this.db.collection('customers').findOne({ email })
+    let customer: Customer = await this.db.collection<Customer>('customers').findOne({ email })
 
     if (customer) {
       return <Customer>customer
     }
 
-    customer = {
+    customer = <Customer>{
       email,
       uuid: nanoid(16),
       creationDate: new Date(),
     }
 
-    await this.db.collection('customers').insertOne(customer)
+    await this.db.collection<Customer>('customers').insertOne(customer)
 
     return <Customer>customer
   }
 
   async update(customer: Customer) {
-    return this.db.collection('customers').updateOne({ _id: customer._id }, { $set: { ...customer } })
+    return this.db.collection<Customer>('customers').updateOne({ _id: customer._id }, { $set: { ...customer } })
   }
 
   async findSale(customerId, saleId): Promise<Sale> {
@@ -167,7 +167,7 @@ export class CustomerRepository {
 
   async findCustomersWithPastDueSubscriptions() {    
     return this.db
-      .collection('customers')
+      .collection<Customer>('customers')
       .find({
         products: {
           $elemMatch: {
@@ -188,7 +188,7 @@ export class CustomerRepository {
     const endOfMonth   = moment().add(-1, 'M').endOf('month').toDate()
 
     return this.db
-      .collection('customers')
+      .collection<Customer>('customers')
       .find({
         'products.sales': {
           $elemMatch: {

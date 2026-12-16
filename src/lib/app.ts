@@ -15,7 +15,6 @@ import { MongoClient } from 'mongodb'
 import Payments from './payments/payments'
 import Posts from './posts'
 import rateLimit from 'express-rate-limit'
-import basicAuth from 'express-basic-auth'
 /* eslint-enable */
 const app = express()
 logger.init({
@@ -37,17 +36,9 @@ if (process.env.mongodb_authdb) {
 }
 
 console.log('connect to', connectionString)
-const client = new MongoClient(connectionString, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+const client = new MongoClient(connectionString)
 let db
-client.connect((err) => {
-  if (err) {
-    console.error(err)
-    process.exit()
-  }
-
+client.connect().then(() => {
   logger.info('jsreport website sucessfully connected to the mongo')
   db = client.db('website')
 
@@ -189,14 +180,29 @@ client.connect((err) => {
     max: 20,
   })
 
-  const auth = basicAuth({
-    users: { [process.env.USER]: process.env.PASSWORD },
-    challenge: true,
-  })
+  // the admin pages are protected by the secret in the url
+  const adminSecret = (req, res, next) => {
+    const secret = Buffer.from(process.env.TAXES_SECRET || '')
+    const provided = Buffer.from(req.params.secret)
 
-  app.get('/payments/taxes', [limiter, auth], router.taxes)
-  app.post('/api/payments/taxes', [limiter, auth, bodyParser.json()], router.createTaxes)
-  
+    if (secret.length === 0 || provided.length !== secret.length || !crypto.timingSafeEqual(provided, secret)) {
+      return res.status(404).render('404')
+    }
+
+    // don't leak the secret to the external scripts on the page through the Referer header
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    next()
+  }
+
+  app.get('/payments/taxes/:secret', [limiter, adminSecret], router.taxes)
+  app.post('/api/payments/taxes/:secret', [limiter, adminSecret, bodyParser.json()], router.createTaxes)
+
+  app.get('/payments/pohoda/:secret', [limiter, adminSecret], router.pohoda)
+  app.get('/api/payments/pohoda/:secret/status', [limiter, adminSecret], router.pohodaStatus)
+  app.post('/api/payments/pohoda/:secret/start', [limiter, adminSecret], router.startPohoda)
+  app.get('/api/payments/pohoda/:secret/rdp', [limiter, adminSecret], router.pohodaRdp)
+  app.post('/api/payments/pohoda/:secret/stop', [limiter, adminSecret], router.stopPohoda)
+
   app.get('/payments/checkout/email/:email/:product/:plan?', limiter, router.checkoutWithEmail)
 
   app.get('/payments/customer/:customerId/invoice/:invoiceId', limiter, router.invoice)
@@ -215,9 +221,12 @@ client.connect((err) => {
   app.put('/api/payments/customer/:customerId', [limiter, bodyParser.json()], router.updateCustomer)
 
   app.use((err, req, res, next) => {
-    logger.error('Error when processing ' + req.path + '; ' + err.stack)
+    logger.error('Error when processing ' + req.path.replace(/\/(taxes|pohoda)\/[^/]+/, '/$1/***') + '; ' + err.stack)
     res.status(500).send({ error: err.message })
   })
 
   logger.info('jsreport website initialized')
+}, (err) => {
+  console.error(err)
+  process.exit()
 })

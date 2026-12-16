@@ -1,12 +1,15 @@
 {
     "compilerOptions": {
         "module": "commonjs",
-        "moduleResolution": "node",
         "outDir": "dist",
+        "rootDir": "src",
+        "strict": false,
+        "types": ["node"],
         "target": "es2019",
         "sourceMap": true,
         "esModuleInterop": true,
         "allowJs": true,
+        "skipLibCheck": true,
         "lib": [
             "es2019"
         ]

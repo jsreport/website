@@ -15,6 +15,7 @@ import { sendCustomerLink } from './sendCustomerLink'
 import SubscriptionRenewal from './subscriptionRenewal'
 import { emailVerification } from './emailVerification'
 import { createTaxes } from './taxes/taxes.js'
+import { startPohoda, stopPohoda, pohodaStatus, pohodaRdp } from './pohoda/pohoda'
 import products from '../../shared/products'
 import { updateCustomer } from './updateCustomer'
 
@@ -105,6 +106,22 @@ export default class Payments {
 
   createTaxes(data) {
     return createTaxes(this.services)(data)
+  }
+
+  startPohoda() {
+    return startPohoda()
+  }
+
+  stopPohoda() {
+    return stopPohoda()
+  }
+
+  pohodaStatus() {
+    return pohodaStatus()
+  }
+
+  pohodaRdp() {
+    return pohodaRdp()
   }
 
   async updateCustomer(uuid, update) {

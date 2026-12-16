@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:26-alpine
 EXPOSE 5488
 
 RUN addgroup -S jsreport && adduser -S -G jsreport jsreport 
@@ -15,9 +15,9 @@ RUN echo "http://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repos
 RUN mkdir -p /app
 WORKDIR /app
 
-COPY package.json /app/package.json
+COPY package.json package-lock.json /app/
 
-RUN npm install --production && \
+RUN npm ci --omit=dev && \
   npm cache clean -f && \
   rm -rf /tmp/*    
 

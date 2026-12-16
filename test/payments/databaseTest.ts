@@ -9,10 +9,7 @@ export default function (fn: (f: () => Db) => void) {
         let db: Db
 
         before(async () => {
-            const Client = new MongoClient('mongodb://localhost:27017/test', {
-                useNewUrlParser: true,
-                useUnifiedTopology: true
-            })
+            const Client = new MongoClient('mongodb://localhost:27017/test')
             dbClient = await Client.connect()
             db = dbClient.db()
         })

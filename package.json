@@ -10,7 +10,7 @@
     "start": "set DEBUG=jsreport&&node -r source-map-support/register server.js",
     "watch": "concurrently  \"tsc -w\" \"parcel src/public/payments/*.html -d dist/public\" ",
     "build": "tsc&&parcel build src/public/payments/*.html -d dist/public",
-    "test": "set DEBUG=jsreport&&mocha -r ts-node/register test/**/*.ts --timeout 20000"
+    "test": "tsc -p tsconfig.test.json&&set DEBUG=jsreport&&mocha -r tsx/cjs test/**/*.ts --timeout 20000"
   },
   "standard": {
     "envs": [
@@ -27,15 +27,11 @@
     "@types/braintree": "2.20.0",
     "@types/express": "4.17.1",
     "@types/mocha": "5.2.7",
-    "@types/mongodb": "3.3.6",
-    "@types/node": "24.0.0",
     "@types/multer": "2.2.0",
+    "@types/node": "24.0.0",
     "concurrently": "5.0.0",
     "decompress": "^4.2.1",
     "eslint": "8.27.0",
-    "grunt": "1.1.0",
-    "grunt-contrib-cssmin": "3.0.0",
-    "grunt-contrib-uglify": "4.0.1",
     "mocha": "6.2.1",
     "parcel-bundler": "1.12.3",
     "react": "16.9.0",
@@ -46,37 +42,36 @@
     "should": "13.2.3",
     "standard": "17.0.0",
     "stream-to-array": "2.3.0",
-    "ts-node": "10.9.2",
     "ts-standard": "12.0.1",
-    "typescript": "4.9.5"
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
   },
   "dependencies": {
-    "@sendgrid/mail": "7.7.0",
+    "@sendgrid/mail": "8.1.6",
     "archiver": "5.1.0",
-    "axios": "0.19.0",
+    "axios": "1.22.0",
     "bluebird": "3.7.1",
-    "body-parser": "1.13.2",
+    "body-parser": "1.20.9",
     "cheerio": "1.0.0-rc.10",
-    "debug": "4.1.1",
+    "debug": "4.4.3",
     "dotenv": "8.1.0",
-    "express": "4.21.2",
-    "express-basic-auth": "1.2.0",
-    "express-rate-limit": "5.0.0",
+    "express": "4.22.3",
     "express-handlebars": "9.0.1",
+    "express-rate-limit": "5.0.0",
     "filesaver.js-npm": "1.0.1",
     "fs-extra": "10.0.0",
     "iconv-lite": "0.6.2",
-    "isomorphic-git": "1.8.3",
-    "jsreport-client": "1.0.2",
+    "isomorphic-git": "1.45.11",
+    "jsreport-client": "1.2.1",
     "marked": "0.3.1",
     "mjml": "4.13.0",
-    "moment": "2.24.0",
-    "mongodb": "3.3.1",
-    "multer": "2.2.0",
+    "moment": "2.31.0",
+    "mongodb": "7.10.0",
+    "multer": "2.5.0",
     "nanoid": "2.1.0",
     "poet": "3.0.0",
     "prism-languages": "0.3.3",
-    "prismjs": "1.6.0",
+    "prismjs": "1.30.0",
     "pull": "^2.1.1",
     "reap2": "1.0.1",
     "rimraf": "^3.0.2",
@@ -87,7 +82,16 @@
     "validate-vat": "0.9.0",
     "version-sort": "0.1.1",
     "winston": "3.2.1",
-    "winston-loggly-bulk": "3.0.1",
+    "winston-loggly-bulk": "3.3.3",
     "winston-transport": "4.3.0"
+  },
+  "overrides": {
+    "node-loggly-bulk": {
+      "moment": "$moment",
+      "axios": "$axios"
+    },
+    "jsreport-client": {
+      "axios": "$axios"
+    }
   }
 }

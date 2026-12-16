@@ -220,10 +220,6 @@ export default function (payments: Payments, db) {
     },
 
     createTaxes(req, res, next) {
-      if (req.query.secret !== process.env.TAXES_SECRET) {
-        return next(new Error('Wrong secret'))
-      }
-
       return payments
         .createTaxes(req.body)
         .then((r) => r.pipe(res))
@@ -234,6 +230,44 @@ export default function (payments: Payments, db) {
       return res.render('../dist/public/app.html', {
         title: 'jsreport taxes',
       })
+    },
+
+    pohoda(req, res, next) {
+      return res.render('../dist/public/app.html', {
+        title: 'jsreport pohoda',
+      })
+    },
+
+    pohodaStatus(req, res, next) {
+      return payments
+        .pohodaStatus()
+        .then((s) => res.send(s))
+        .catch(next)
+    },
+
+    startPohoda(req, res, next) {
+      return payments
+        .startPohoda()
+        .then(() => res.send('ok'))
+        .catch(next)
+    },
+
+    pohodaRdp(req, res, next) {
+      return payments
+        .pohodaRdp()
+        .then((rdp) => {
+          res.setHeader('Content-Type', 'application/x-rdp')
+          res.setHeader('Content-Disposition', 'attachment; filename="pohoda.rdp"')
+          res.send(rdp)
+        })
+        .catch(next)
+    },
+
+    stopPohoda(req, res, next) {
+      return payments
+        .stopPohoda()
+        .then(() => res.send('ok'))
+        .catch(next)
     }
   }
 }

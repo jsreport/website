@@ -18,5 +18,8 @@ node_modules
 .idea
 
 key.txt
+.env
+# written by test/payments/emailProcessorTest.ts
+email.html
 
 views/learn/docs/*.*
