@@ -172,7 +172,8 @@ export const createTaxes = (services: Services) => async (data: TaxesRequest) =>
     await fs.promises.mkdir(path.join(tmpPath, 'data'), { recursive: true })
 
     const peruSale = convertPeruInvoiceToSale(data.peru)
-    const gumroadSales = data.gumroadInvoices.map(convertGumroadInvoiceToSale)
+    const gumroadInvoices = data.gumroadInvoices.filter(invoice => Number.isFinite(invoice.amount))
+    const gumroadSales = gumroadInvoices.map(convertGumroadInvoiceToSale)
 
     await renderSale(services, peruSale, '/payments/invoice peru')
 
@@ -181,7 +182,7 @@ export const createTaxes = (services: Services) => async (data: TaxesRequest) =>
     }
 
     const stripeSales = await findStripeSales(services)
-    const feesAmount = await calculateFees(stripeSales, data.gumroadInvoices)
+    const feesAmount = await calculateFees(stripeSales, gumroadInvoices)
     const feeSale = await createFeeSale(feesAmount)
     await renderSale(services, feeSale, '/payments/invoice fee')
 

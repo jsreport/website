@@ -13,7 +13,7 @@ import * as fs from 'fs'
 import * as logger from './utils/logger'
 import { MongoClient } from 'mongodb'
 import Payments from './payments/payments'
-import Posts from './posts'
+import Posts, { latestDocsDirectory } from './posts'
 import rateLimit from 'express-rate-limit'
 /* eslint-enable */
 const app = express()
@@ -125,7 +125,16 @@ client.connect().then(() => {
   app.get('/learn/nodejs', docs.nodejs)
   app.get('/learn/recipes', docs.recipes)
   app.get('/learn/extensions', docs.extensions)
-  app.get('/learn/pull', docs.pull)
+  const blog = Posts(app)
+  const refreshContent = () => docs.refresh(blog.prepare)
+  app.get('/learn/pull', async (req, res, next) => {
+    try {
+      await refreshContent()
+      res.send('done')
+    } catch (e) {
+      next(e)
+    }
+  })
   app.get('/learn/:doc', docs.doc)
   app.get('/learn', docs.learn)
   app.get('/learn/static-resources/:file', docs.staticResources)
@@ -144,20 +153,24 @@ client.connect().then(() => {
   app.get('/showcases', router.showcases)
   app.post('/contact-email', bodyParser.urlencoded({ extended: true, limit: '2mb' }), router.contactEmail)
 
-  let learnDocs
   payments
     .init()
-    .then(() => Posts(app))
-    .then((poet) => {
+    .then(async () => {
+      if (fs.existsSync(path.join(latestDocsDirectory, 'blog', '_posts'))) {
+        const publishBlog = await blog.prepare()
+        publishBlog()
+        setTimeout(() => {
+          refreshContent().catch(e => logger.error('Failed to refresh docs and blog', e))
+        }, 30000).unref()
+      } else {
+        await refreshContent()
+      }
+
       app.get('/sitemap*', function (req, res) {
-        if (!learnDocs) {
-          learnDocs = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'views', 'learn', 'docs', 'latest', 'docs', 'docs.json')).toString())
-        }
-        var postCount = poet.helpers.getPostCount()
-        var posts = poet.helpers.getPosts(0, postCount)
+        const learnDocs = JSON.parse(fs.readFileSync(path.join(latestDocsDirectory, 'docs', 'docs.json'), 'utf8'))
         res.setHeader('Content-Type', 'application/xml')
         res.render('sitemap', {
-          posts: posts,
+          posts: blog.getPosts(),
           layout: false,
           docs: Object.keys(learnDocs),
         })

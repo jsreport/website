@@ -2,6 +2,130 @@
     margin-top: 20px;
 }
 
+.documentation .doc-toc {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24px;
+}
+
+.documentation .doc-toc h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.documentation .doc-toc-links {
+    margin: 0;
+    min-height: 0;
+    max-height: min(40vh, 18rem);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.documentation .doc-toc .doc-toc-link {
+    display: block;
+    padding: 5px 8px 5px 28px;
+    border-radius: 4px;
+    color: #344255;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.documentation .doc-toc-links > .doc-toc-level-3 {
+    padding-left: 40px;
+}
+
+.documentation .doc-toc code {
+    font-size: inherit;
+    white-space: normal;
+}
+
+.documentation .doc-toc-branch {
+    position: relative;
+}
+
+.documentation .doc-toc-branch > .doc-toc-link {
+    color: #0067a0;
+    font-weight: 600;
+}
+
+.documentation .doc-toc-link:hover,
+.documentation .doc-toc-branch:has(> details[open]) > .doc-toc-link {
+    background-color: #e8f2f9;
+}
+
+.documentation .doc-toc-branch summary {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 28px;
+    cursor: pointer;
+    color: #0067a0;
+    border-radius: 4px;
+}
+
+.documentation .doc-toc-branch summary::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+}
+
+.documentation .doc-toc-branch summary:hover {
+    background-color: #d7eaf6;
+}
+
+.documentation .doc-toc-link:focus-visible,
+.documentation .doc-toc-branch summary:focus-visible {
+    outline: 2px solid #0067a0;
+    outline-offset: -2px;
+}
+
+.documentation .doc-toc-branch details[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.documentation .doc-toc-subsections {
+    margin-left: 12px;
+    padding-left: 10px;
+    border-left: 1px solid #d5e0e8;
+}
+
+.documentation .doc-toc-subsections > .doc-toc-link {
+    position: relative;
+    padding: 4px 8px;
+}
+
+.documentation .doc-toc-subsections > .doc-toc-link::before,
+.documentation .doc-toc-subsections > .doc-toc-branch::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: -10px;
+    width: 8px;
+    border-top: 1px solid #d5e0e8;
+}
+
+@media (min-width: 1720px) and (min-height: 360px) {
+    .documentation .doc-toc {
+        position: sticky;
+        top: 16px;
+        float: right;
+        width: 250px;
+        max-height: calc(100vh - 169px);
+        margin-right: -274px;
+        margin-bottom: 0;
+    }
+
+    .documentation .doc-toc-links {
+        max-height: none;
+    }
+}
+
 .documentation p, li, ul {
     font-size: 16px;
     color:  rgba(0, 0, 0, 0.87);

@@ -1,5 +1,5 @@
 import '@babel/polyfill'
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import moment from 'moment'
 
 function createInitialInvoices () {
@@ -54,10 +54,24 @@ function gumroadInvoice ({ id, date, amount }, change) {
 }
 
 export default ({ onFinalize }) => {
-  const [invoices, setInvoices] = useState(createInitialInvoices())
+  const [invoices, setInvoices] = useState(createInitialInvoices)
   onFinalize(
     data => (data.gumroadInvoices = Object.keys(invoices).map(k => invoices[k]))
   )
+
+  function addInvoice () {
+    const accountingMonthEnd = moment().subtract(1, 'month').endOf('month')
+    const date = moment.utc(accountingMonthEnd.format('YYYY-MM-DD'))
+
+    setInvoices(current => {
+      const id = `${date.format('YYYY-MM')}-G${Object.keys(current).length + 1}`
+      return {
+        ...current,
+        [id]: { id, date: date.toDate() }
+      }
+    })
+  }
+
   return (
     <div>
       <h3>Gumroad invoices</h3>
@@ -73,6 +87,14 @@ export default ({ onFinalize }) => {
           })
         })
       )}
+      <button
+        type='button'
+        aria-label='Add Gumroad invoice'
+        style={{ marginTop: '0.5rem' }}
+        onClick={addInvoice}
+      >
+        +
+      </button>
     </div>
   )
 }
